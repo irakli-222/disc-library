@@ -1,0 +1,9 @@
+# Same server as heating-catalog: join its network, so its Caddy can reach "discs:3000".
+services:
+  discs:
+    networks: [default, web]
+
+networks:
+  web:
+    external: true
+    name: heating-catalog-prod_default

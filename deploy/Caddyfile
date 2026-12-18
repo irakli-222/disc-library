@@ -1,0 +1,5 @@
+# Used only with docker-compose.own.yml
+{$SITE_ADDRESS} {
+	encode zstd gzip
+	reverse_proxy discs:3000
+}

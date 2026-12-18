@@ -1,0 +1,49 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: var(--font-georgian), system-ui, sans-serif;
+  --color-brand: #1b6dff;
+  --color-brand-dark: #0f4fd1;
+  --color-coral: #ff6b57;
+  --color-coral-dark: #e9523e;
+  --color-ink: #16213a;
+  --color-muted: #66728a;
+  --color-line: #e5e9f2;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition active:scale-[0.97] disabled:opacity-50;
+}
+@utility btn-coral {
+  @apply btn bg-coral text-white shadow-sm hover:bg-coral-dark;
+}
+@utility btn-blue {
+  @apply btn bg-brand text-white hover:bg-brand-dark;
+}
+@utility btn-ghost {
+  @apply btn border border-line bg-white text-ink hover:border-brand/40 hover:bg-brand/5;
+}
+@utility btn-danger {
+  @apply btn border border-red-200 bg-white text-red-600 hover:bg-red-50;
+}
+@utility field {
+  @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/15;
+}
+@utility label {
+  @apply mb-1.5 block text-sm font-semibold;
+}

@@ -1,0 +1,47 @@
+# PRODUCTION stack. Combine with ONE of:
+#   docker-compose.shared.yml  same server as heating-catalog (its Caddy serves this site too)
+#   docker-compose.own.yml     a separate server, with its own Caddy
+# or run alone for a local test on http://localhost:3001
+#
+# Migrations run automatically when the app starts.
+# Service names are unique on purpose: on heating-catalog's network, "app" and
+# "postgres" already mean heating-catalog's containers.
+
+name: disc-library-prod
+
+services:
+  discs-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  discs:
+    build:
+      context: .
+      args:
+        # baked in at build time
+        NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL}
+    image: disc-library:latest
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:3001:3000' # not public: Caddy is in front
+    environment:
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET}
+      NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL}
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@discs-db:5432/${POSTGRES_DB}
+    depends_on:
+      discs-db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
